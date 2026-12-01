@@ -1,5 +1,6 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
+import { dropSitemapIndex } from "lib/cms/getSitemapIndex";
 
 interface IRevalidateRequest {
 	state: string,
@@ -41,6 +42,11 @@ export async function POST(req: NextRequest) {
 			const sitemapTagNested = `agility-sitemap-nested-${data.languageCode}`
 			revalidateTag(sitemapTagFlat, "max")
 			revalidateTag(sitemapTagNested, "max")
+
+			//the in-process sitemap index (lib/cms/getSitemapIndex.ts) isn't a fetch, so a tag can't clear it:
+			//drop it here. Only this server instance hears the webhook; other instances refresh within
+			//AGILITY_FETCH_CACHE_DURATION seconds (default 60), the same window the pages already use.
+			dropSitemapIndex(data.languageCode)
 
 			console.log("Revalidating page and sitemap tags:", pageTag, sitemapTagFlat, sitemapTagNested)
 		}

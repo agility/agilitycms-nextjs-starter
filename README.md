@@ -156,12 +156,16 @@ agilitycms-nextjs-starter/
 ├── lib/                            # Utilities and helpers
 │   ├── cms/                        # CMS data fetching
 │   │   ├── getAgilityContext.ts    # Mode detection (preview/live)
-│   │   ├── getAgilitySDK.ts        # SDK initialization
-│   │   ├── getAgilityPage.ts       # Fetch pages with layout
+│   │   ├── getAgilitySDK.ts        # SDK initialization (strict client)
+│   │   ├── getAgilityPage.ts       # Fetch pages with layout (node from the sitemap index)
 │   │   ├── getContentItem.ts       # Fetch single content item
 │   │   ├── getContentList.ts       # Fetch content lists
-│   │   ├── getSitemapFlat.ts       # Flat sitemap retrieval
-│   │   └── getSitemapNested.ts     # Nested sitemap retrieval
+│   │   ├── getDynamicPageURL.ts    # Dynamic item path by ContentID (from the sitemap index)
+│   │   ├── getSitemapFlat.ts       # Flat sitemap retrieval (whole-sitemap jobs only, not renders)
+│   │   ├── getSitemapIndex.ts      # In-process sitemap index: single-node lookups, breadcrumb entries
+│   │   ├── getSitemapNested.ts     # Nested sitemap retrieval
+│   │   ├── sitemapIndex.ts         # Compact, lossless index of the flat sitemap
+│   │   └── strictClient.ts         # Failed Fetch requests throw instead of looking like a 404
 │   ├── cms-content/                # Domain-specific queries
 │   │   ├── getPostListing.ts       # Blog posts with URLs
 │   │   ├── getHeaderContent.ts     # Header navigation data

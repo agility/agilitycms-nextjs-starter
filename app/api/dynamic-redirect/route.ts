@@ -1,4 +1,4 @@
-import { getDynamicPageURL } from "@agility/nextjs/node";
+import { getDynamicPageURL } from "lib/cms/getDynamicPageURL";
 import { NextRequest, NextResponse } from "next/server";
 import { draftMode } from "next/headers"
 

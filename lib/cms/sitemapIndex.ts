@@ -13,7 +13,7 @@ import type { SitemapNode } from "lib/types/SitemapNode"
  *   - With Cache Components ("use cache") every cache hit decodes a new copy.
  *
  * This index keeps each dynamic item's text once per content item, plus per-section exceptions, so
- * a 13.5 MB sitemap becomes ~2 MB of heap. It is held once per server process (./getSitemapNode.ts)
+ * a 13.5 MB sitemap becomes ~2 MB of heap. It is held once per server process (./getSitemapIndex.ts)
  * and callers read single nodes or short lists.
  *
  * Lossless: a dynamic node that doesn't fit its section's shape (a different pageID, visibility,

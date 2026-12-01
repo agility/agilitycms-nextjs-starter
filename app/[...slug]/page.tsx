@@ -1,19 +1,17 @@
 import { getPageTemplate } from "components/agility-pages"
 import { PageProps, getAgilityPage } from "lib/cms/getAgilityPage"
 import { getAgilityContext } from "lib/cms/getAgilityContext"
-import agilitySDK from "@agility/content-fetch"
 
 import { Metadata, ResolvingMetadata } from "next"
 
 import { resolveAgilityMetaData } from "lib/cms-content/resolveAgilityMetaData"
 import NotFound from "./not-found"
 import InlineError from "components/common/InlineError"
-import { SitemapNode } from "lib/types/SitemapNode"
 import { notFound } from "next/navigation"
 import { getPageScripts } from "lib/cms-content/getPageScripts"
 import { JsonLdScripts, PageScripts } from "components/common/PageScripts"
 import { AgilityJsonLd } from "@agility/nextjs/geo"
-import { getSitemapFlat } from "lib/cms/getSitemapFlat"
+import { getBreadcrumbSitemap, getSitemapIndex } from "lib/cms/getSitemapIndex"
 import { getPageUrl } from "lib/cms-content/getSiteUrl"
 
 export const revalidate = 60
@@ -26,30 +24,15 @@ export const dynamic = "force-static"
 export async function generateStaticParams() {
 	const isDevelopmentMode = process.env.NODE_ENV === "development";
 	const isPreview = isDevelopmentMode;
-	const apiKey = isPreview ? process.env.AGILITY_API_PREVIEW_KEY : process.env.AGILITY_API_FETCH_KEY;
-	const agilityClient = agilitySDK.getApi({
-		guid: process.env.AGILITY_GUID,
-		apiKey,
-		isPreview,
-	});
 	const languageCode = process.env.AGILITY_LOCALES || "en-us";
 
-	agilityClient.config.fetchConfig = {
-		next: {
-			tags: [`agility-sitemap-flat-${languageCode}`],
-			revalidate: 60,
-		},
-	};
+	// Every page in the sitemap except the first (served at "/"), folders and redirects.
+	// Read from the sitemap index (lib/cms/getSitemapIndex.ts), the same copy renders use.
+	const index = await getSitemapIndex({ locale: languageCode, preview: isPreview });
 
-	// Get the flat sitemap and generate the paths
-	const sitemap: { [path: string]: SitemapNode } = await agilityClient.getSitemapFlat({
-		channelName: process.env.AGILITY_SITEMAP || "website",
-		languageCode,
-	});
-
-	const paths = Object.values(sitemap)
-		.filter((node, index) => {
-			if (node.redirect !== null || node.isFolder === true || index === 0) return false;
+	const paths = index.toArray()
+		.filter((node, i) => {
+			if (node.redirect !== null || node.isFolder === true || i === 0) return false;
 			return true;
 		})
 		.map((node) => {
@@ -100,15 +83,18 @@ export default async function Page({ params }: PageProps) {
 	// the page's schema type), a BreadcrumbList from the sitemap, and the editor's structured data.
 	// On a dynamic page the item's own GEO fields are used too (its schema type and AI settings,
 	// else the dynamic page's; its own summary and structured data only).
-	const { locale, sitemap } = await getAgilityContext();
-	const sitemapFlat = await getSitemapFlat({ channelName: sitemap, languageCode: locale });
+	// Only the entries the breadcrumb reads (the page and its ancestors), not the whole sitemap.
+	const { locale, isPreview } = await getAgilityContext();
+	const pagePath = getPagePath((await params).slug);
+	const sitemapIndex = await getSitemapIndex({ locale: agilityData.languageCode || locale, preview: isPreview });
+	const sitemapFlat = getBreadcrumbSitemap(sitemapIndex, agilityData.sitemapNode?.path || pagePath);
 
 	return (
 		<>
 			<AgilityJsonLd
 				page={agilityData.page}
 				item={agilityData.dynamicPageItem}
-				url={getPageUrl(getPagePath((await params).slug))}
+				url={getPageUrl(pagePath)}
 				path={agilityData.sitemapNode?.path}
 				locale={agilityData.languageCode || locale}
 				sitemap={sitemapFlat}

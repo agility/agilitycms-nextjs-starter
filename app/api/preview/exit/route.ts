@@ -18,7 +18,8 @@ export async function GET(request: NextRequest) {
 	if (ContentID) {
 		const dynamicPath = await getDynamicPageURL({ contentID: Number(ContentID), preview: false, slug: slug || undefined });
 		if (dynamicPath) {
-			url = dynamicPath;
+			//getDynamicPageURL returns a path ("/blog/my-post"): make it absolute for new URL() below
+			url = new URL(dynamicPath, request.nextUrl.origin).toString();
 		}
 	}
 

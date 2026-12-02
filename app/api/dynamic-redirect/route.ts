@@ -12,9 +12,11 @@ export async function GET(req: NextRequest) {
 	if (!isNaN(contentID) && contentID > 0) {
 		//*** this is a dynamic page request ***
 		//get the slug for this page based on the sitemap and redirect there
-		const redirectUrl = await getDynamicPageURL({ contentID, preview, slug: "" })
-		if (redirectUrl) {
-			return NextResponse.redirect(redirectUrl, { status: 307, headers: { "Location": redirectUrl } })
+		const dynamicPath = await getDynamicPageURL({ contentID, preview, slug: "" })
+		if (dynamicPath) {
+			//getDynamicPageURL returns a path ("/blog/my-post"); NextResponse.redirect needs an absolute URL
+			const redirectUrl = new URL(dynamicPath, req.nextUrl.origin)
+			return NextResponse.redirect(redirectUrl, 307)
 		}
 	}
 

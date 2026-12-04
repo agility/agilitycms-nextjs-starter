@@ -32,10 +32,10 @@
 		"typescript": "5.7.2"
 	},
 	"devDependencies": {
-		"@agility/content-fetch": "^2.0.14",
+		"@agility/content-fetch": "^2.0.15",
 		"shx": "^0.3.4",
 		"@agility/geo": "^0.1.2",
-		"@agility/nextjs": "^16.1.0",
+		"@agility/nextjs": "^16.2.2",
 		"@tailwindcss/postcss": "^4.1.10",
 		"@tailwindcss/typography": "^0.5.8",
 		"@types/luxon": "^3.1.0",

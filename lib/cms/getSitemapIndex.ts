@@ -3,7 +3,6 @@ import "server-only";
 import { cache } from "react"
 import agility from "@agility/content-fetch"
 import { agilityConfig } from "@agility/nextjs"
-import { strictClient } from "./strictClient"
 import { SitemapIndex } from "./sitemapIndex"
 import type { SitemapNode } from "lib/types/SitemapNode"
 
@@ -37,14 +36,14 @@ const store = ((globalThis as any).__agilitySitemapIndex ??= {
 }) as { entries: Map<string, Entry>; refreshing: Map<string, Promise<SitemapIndex>> }
 
 const download = async (locale: string, preview: boolean, channelName: string): Promise<SitemapIndex> => {
-	const client = strictClient(
-		agility.getApi({
-			guid: agilityConfig.guid,
-			apiKey: preview ? agilityConfig.previewAPIKey : agilityConfig.fetchAPIKey,
-			isPreview: preview,
-			debug: agilityConfig.debug,
-		})
-	)
+	//throwOnError: a failed download throws, so a stale index is kept rather than replaced by an empty one
+	const client = agility.getApi({
+		guid: agilityConfig.guid,
+		apiKey: preview ? agilityConfig.previewAPIKey : agilityConfig.fetchAPIKey,
+		isPreview: preview,
+		debug: agilityConfig.debug,
+		throwOnError: true,
+	})
 	client.config.fetchConfig =
 		cacheDuration > 0
 			? { next: { tags: [`agility-sitemap-flat-${locale}`], revalidate: cacheDuration } }

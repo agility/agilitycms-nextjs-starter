@@ -2,20 +2,20 @@
 # yarn lockfile v1
 
 
-"@agility/content-fetch@^2.0.14", "@agility/content-fetch@>=2.0.0":
-  version "2.0.14"
-  resolved "https://registry.npmjs.org/@agility/content-fetch/-/content-fetch-2.0.14.tgz"
-  integrity sha512-rdEnawg6kM/+7Vj86YJEKC/0xeRZVMbF9d8vbBFJ1wZPYEVFjatxn6l+VDjyxR1HbZGi3uusSK+55id85LZ5hg==
+"@agility/content-fetch@^2.0.14", "@agility/content-fetch@^2.0.15", "@agility/content-fetch@>=2.0.0":
+  version "2.0.15"
+  resolved "https://registry.npmjs.org/@agility/content-fetch/-/content-fetch-2.0.15.tgz"
+  integrity sha512-CNptmTyy6nUF9pbyupd4NTigTmVk/SjPMU/Bgwuqprc+DiL49XTGKi4pLbAQwTgkEAYb3+zR7i4D1pcA5i0cDg==
 
 "@agility/geo@^0.1.2", "@agility/geo@>=0.1.0 <1":
   version "0.1.2"
   resolved "https://registry.npmjs.org/@agility/geo/-/geo-0.1.2.tgz"
   integrity sha512-mLhO1dQPMOswuupWYNDSE0rG+Ryt0wqfpX3jlzc6as9KRNNoj22OZ56Vle39vf9O3Q5kVXieQHk7tsDMgK+3BA==
 
-"@agility/nextjs@^16.1.0":
-  version "16.1.0"
-  resolved "https://registry.npmjs.org/@agility/nextjs/-/nextjs-16.1.0.tgz"
-  integrity sha512-KBm+0kaqUsmPN/bpeCKx59RXtMaZUJOFoLxDHz5KGVk5OQFu9SJYyqn5TYvsUDLy5PwYk3D+Kvh/AuWQMj50Tg==
+"@agility/nextjs@^16.2.2":
+  version "16.2.2"
+  resolved "https://registry.npmjs.org/@agility/nextjs/-/nextjs-16.2.2.tgz"
+  integrity sha512-UGRl+iM6RB7Eu9K08g52rP0hVYnLpfyyVsCSBwxoDbnKErRXObeii+eEQmZWIZE6w28KgamhQriVfqZmrEal1g==
 
 "@alloc/quick-lru@^5.2.0":
   version "5.2.0"

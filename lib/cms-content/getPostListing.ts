@@ -37,13 +37,16 @@ export const getPostListing = async ({ sitemap, locale, skip, take }: LoadPostsP
 		const sitemapIndex = await getSitemapIndex({ locale, preview: isPreview, channelName: sitemap })
 
 		// get posts...
+		// `fields`: only the fields the listing shows come back, not each post's full content
+		// (about a tenth of the response on the starter's posts). Add a field here before reading it below.
 		let rawPosts: ContentList = await getContentList({
 			referenceName: "posts",
 			languageCode: locale,
 			contentLinkDepth: 2,
 			take,
 			skip,
-			locale
+			locale,
+			fields: "fields.title,fields.date,fields.category,fields.image",
 		})
 
 		// resolve dynamic urls

@@ -5,7 +5,6 @@ import { agilityConfig } from "@agility/nextjs"
 import type { AgilityPageProps, AgilitySitemapNode } from "@agility/nextjs"
 import { getAgilityContext } from "./getAgilityContext";
 import { getSitemapIndex } from "./getSitemapIndex"
-import { strictClient } from "./strictClient"
 
 export interface PageProps {
 	params: Promise<{ slug: string[] }>
@@ -45,12 +44,14 @@ const resolvePage = cache(async (path: string, preview: boolean, locale: string)
 		pageInSitemap = (node ?? null) as unknown as AgilitySitemapNode | null
 	}
 
-	const client = strictClient(agility.getApi({
+	//throwOnError: a 404 is "not found", any other failure throws (see getAgilitySDK.ts)
+	const client = agility.getApi({
 		guid: agilityConfig.guid,
 		apiKey: isPreview ? agilityConfig.previewAPIKey : agilityConfig.fetchAPIKey,
 		isPreview,
 		debug: agilityConfig.debug,
-	}))
+		throwOnError: true,
+	})
 
 	let page: AgilityPageProps["page"] = undefined
 	let dynamicPageItem: any = null

@@ -30,7 +30,8 @@ export async function proxy(request: NextRequest) {
 		const slug = request.nextUrl.pathname
 		//valid preview key: we need to redirect to the correct url for preview
 		let redirectUrl = `${request.nextUrl.protocol}//${request.nextUrl.host}/api/preview?locale=${locale}&ContentID=${contentIDStr}&slug=${encodeURIComponent(slug)}&agilitypreviewkey=${encodeURIComponent(agilityPreviewKey)}`
-		return applyPreviewHeaders(NextResponse.rewrite(redirectUrl))
+		//entryRedirect: middleware headers win over the route's, so set the entry redirect's policy here too
+		return applyPreviewHeaders(NextResponse.rewrite(redirectUrl), { entryRedirect: true })
 
 	} else if (previewQ === "0") {
 		//*** exit preview

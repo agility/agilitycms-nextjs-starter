@@ -2,6 +2,7 @@ import { validatePreview } from "@agility/nextjs/node";
 import { getDynamicPageURL } from "lib/cms/getDynamicPageURL";
 import { draftMode } from 'next/headers'
 import { NextRequest, NextResponse } from "next/server";
+import { sameOriginPath } from "lib/preview/sameOriginPath";
 
 
 /**
@@ -49,15 +50,8 @@ export async function GET(request: NextRequest) {
 	//enable draft/preview mode
 	(await draftMode()).enable()
 
-	// Redirect to the slug
-	// Construct an absolute URL for the redirect
-	const baseUrl = `${request.nextUrl.protocol}//${request.nextUrl.host}`;
-	let url = `${baseUrl}${previewUrl}`;
-	if (url.includes("?")) {
-		url = `${url}&preview=1`;
-	} else {
-		url = `${url}?preview=1`;
-	}
+	// Redirect to the page being previewed, always on this site
+	const url = new URL(sameOriginPath(previewUrl, "1"), request.nextUrl.origin);
 
 	return NextResponse.redirect(url, 307);
 }

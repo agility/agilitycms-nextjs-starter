@@ -2,7 +2,7 @@
 import { getDynamicPageURL } from 'lib/cms/getDynamicPageURL';
 import { draftMode } from 'next/headers'
 import { NextRequest, NextResponse } from "next/server";
-import { applyPreviewHeaders } from "lib/preview/previewHeaders";
+import { applyPreviewHeaders } from "@agility/nextjs/node";
 
 export async function GET(request: NextRequest) {
 

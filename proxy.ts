@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { getDynamicPageURL } from "@agility/nextjs/node"
-import { applyPreviewHeaders, isDraftModeRequest } from "lib/preview/previewHeaders"
+import { applyPreviewHeaders, isDraftModeRequest } from "@agility/nextjs/previewHeaders"
 
 // This function can be marked `async` if using `await` inside
 export async function proxy(request: NextRequest) {

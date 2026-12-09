@@ -12,10 +12,10 @@
   resolved "https://registry.npmjs.org/@agility/geo/-/geo-0.1.2.tgz"
   integrity sha512-mLhO1dQPMOswuupWYNDSE0rG+Ryt0wqfpX3jlzc6as9KRNNoj22OZ56Vle39vf9O3Q5kVXieQHk7tsDMgK+3BA==
 
-"@agility/nextjs@^16.2.2":
-  version "16.2.2"
-  resolved "https://registry.npmjs.org/@agility/nextjs/-/nextjs-16.2.2.tgz"
-  integrity sha512-UGRl+iM6RB7Eu9K08g52rP0hVYnLpfyyVsCSBwxoDbnKErRXObeii+eEQmZWIZE6w28KgamhQriVfqZmrEal1g==
+"@agility/nextjs@16.3.0-beta.1":
+  version "16.3.0-beta.1"
+  resolved "https://registry.npmjs.org/@agility/nextjs/-/nextjs-16.3.0-beta.1.tgz"
+  integrity sha512-LrJKbzvMXmXeRh/nyrSjkSQ+ve8n+cJXYyfu9kZyxbgc/jNcYHAeCsC7QJabWwpRTK3/V94+dp/hWfO+rO/v9g==
 
 "@alloc/quick-lru@^5.2.0":
   version "5.2.0"
@@ -1885,7 +1885,7 @@ ranges-sort@^6.0.11:
   resolved "https://registry.npmjs.org/ranges-sort/-/ranges-sort-6.0.11.tgz"
   integrity sha512-fhNEG0vGi7bESitNNqNBAfYPdl2efB+1paFlI8BQDCNkruERKuuhG8LkQClDIVqUJLkrmKuOSPQ3xZHqVnVo3Q==
 
-"react-dom@^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0", "react-dom@^16.8.0 || ^17.0.0-rc.1 || ^18.0.0 || ^19.0.0-rc.1", "react-dom@^18 || ^19 || ^19.0.0-rc", "react-dom@^18.2.0 || 19.0.0-rc-de68d2f4-20241204 || ^19.0.0", react-dom@>=16.8.0, react-dom@19.2.1:
+"react-dom@^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0", "react-dom@^16.8.0 || ^17.0.0-rc.1 || ^18.0.0 || ^19.0.0-rc.1", "react-dom@^18 || ^19 || ^19.0.0-rc", "react-dom@^18.2.0 || ^19.0.0", "react-dom@^18.2.0 || 19.0.0-rc-de68d2f4-20241204 || ^19.0.0", react-dom@>=16.8.0, react-dom@19.2.1:
   version "19.2.1"
   resolved "https://registry.npmjs.org/react-dom/-/react-dom-19.2.1.tgz"
   integrity sha512-ibrK8llX2a4eOskq1mXKu/TGZj9qzomO+sNfO98M6d9zIPOEhlBkMkBUBLd1vgS0gQsLDBzA+8jJBVXDnfHmJg==
@@ -1914,7 +1914,7 @@ react-property@2.0.2:
   resolved "https://registry.npmjs.org/react-property/-/react-property-2.0.2.tgz"
   integrity sha512-+PbtI3VuDV0l6CleQMsx2gtK0JZbZKbpdu5ynr+lbsuvtmgbNcS3VM0tuY2QjFNOcWxvXeHjDpy42RO+4U2rug==
 
-react@*, "react@^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0", "react@^16.8.0 || ^17.0.0-rc.1 || ^18.0.0 || ^19.0.0-rc.1", "react@^18 || ^19 || ^19.0.0-rc", "react@^18.2.0 || 19.0.0-rc-de68d2f4-20241204 || ^19.0.0", react@^19.2.1, "react@>= 16", "react@>= 16.8.0 || 17.x.x || ^18.0.0-0 || ^19.0.0-0", react@>=16.0.0, react@>=16.8.0, "react@0.14 || 15 || 16 || 17 || 18 || 19", react@19.2.1:
+react@*, "react@^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0", "react@^16.8.0 || ^17.0.0-rc.1 || ^18.0.0 || ^19.0.0-rc.1", "react@^18 || ^19 || ^19.0.0-rc", "react@^18.2.0 || ^19.0.0", "react@^18.2.0 || 19.0.0-rc-de68d2f4-20241204 || ^19.0.0", react@^19.2.1, "react@>= 16", "react@>= 16.8.0 || 17.x.x || ^18.0.0-0 || ^19.0.0-0", react@>=16.0.0, react@>=16.8.0, "react@0.14 || 15 || 16 || 17 || 18 || 19", react@19.2.1:
   version "19.2.1"
   resolved "https://registry.npmjs.org/react/-/react-19.2.1.tgz"
   integrity sha512-DGrYcCWK7tvYMnWh79yrPHt+vdx9tY+1gPZa7nJQtO/p8bLTDaHp4dzwEhQB7pZ4Xe3ok4XKuEPrVuc+wlpkmw==

@@ -60,5 +60,5 @@ export async function GET(request: NextRequest) {
 	}
 
 	// The redirect goes to the page's clean URL, without the preview key in it
-	return applyPreviewHeaders(NextResponse.redirect(url, 307));
+	return applyPreviewHeaders(NextResponse.redirect(url, 307), { entryRedirect: true });
 }

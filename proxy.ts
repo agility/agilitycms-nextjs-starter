@@ -14,7 +14,7 @@ export async function proxy(request: NextRequest) {
 	 * 3: Check if this is a direct to a dynamic page
 	 *    based on a content id
 	 * 4: While draft mode is on, send the preview headers
-	 *    (noindex, no-referrer) on every response
+	 *    (noindex, referrer policy, private cache) on every response
 	 *******************************/
 
 	const isDraftMode = isDraftModeRequest(request)
@@ -54,7 +54,7 @@ export async function proxy(request: NextRequest) {
 	}
 
 	if (isDraftMode) {
-		//*** a preview page: keep it out of search engines and don't leak its URL in the Referer
+		//*** a preview page: keep it out of search engines and shared caches, and its URL out of other sites' Referer
 		return applyPreviewHeaders(NextResponse.next())
 	}
 }

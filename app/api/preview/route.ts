@@ -1,8 +1,7 @@
-import { validatePreview } from "@agility/nextjs/node";
+import { applyPreviewHeaders, validatePreview } from "@agility/nextjs/node";
 import { getDynamicPageURL } from "lib/cms/getDynamicPageURL";
 import { draftMode } from 'next/headers'
 import { NextRequest, NextResponse } from "next/server";
-import { applyPreviewHeaders } from "@agility/nextjs/node";
 
 
 /**

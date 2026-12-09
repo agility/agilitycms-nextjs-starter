@@ -2,6 +2,7 @@
 import { getDynamicPageURL } from 'lib/cms/getDynamicPageURL';
 import { draftMode } from 'next/headers'
 import { NextRequest, NextResponse } from "next/server";
+import { applyPreviewHeaders } from "lib/preview/previewHeaders";
 
 export async function GET(request: NextRequest) {
 
@@ -30,6 +31,6 @@ export async function GET(request: NextRequest) {
 
 
 	// Redirect to the url
-	return NextResponse.redirect(url, { status: 307, headers: { "Location": url } })
+	return applyPreviewHeaders(NextResponse.redirect(url, { status: 307, headers: { "Location": url } }))
 
 }

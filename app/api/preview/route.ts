@@ -2,6 +2,7 @@ import { validatePreview } from "@agility/nextjs/node";
 import { getDynamicPageURL } from "lib/cms/getDynamicPageURL";
 import { draftMode } from 'next/headers'
 import { NextRequest, NextResponse } from "next/server";
+import { applyPreviewHeaders } from "lib/preview/previewHeaders";
 
 
 /**
@@ -32,7 +33,7 @@ export async function GET(request: NextRequest) {
 	console.log("validationResp", validationResp)
 
 	if (validationResp.error) {
-		return NextResponse.json({ message: validationResp.message }, { status: 401 });
+		return applyPreviewHeaders(NextResponse.json({ message: validationResp.message }, { status: 401 }));
 	}
 
 	let previewUrl = slug;
@@ -59,5 +60,6 @@ export async function GET(request: NextRequest) {
 		url = `${url}?preview=1`;
 	}
 
-	return NextResponse.redirect(url, 307);
+	// The redirect goes to the page's clean URL, without the preview key in it
+	return applyPreviewHeaders(NextResponse.redirect(url, 307));
 }

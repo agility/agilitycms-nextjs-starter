@@ -3,6 +3,7 @@ import { getDynamicPageURL } from 'lib/cms/getDynamicPageURL';
 import { draftMode } from 'next/headers'
 import { NextRequest, NextResponse } from "next/server";
 import { applyPreviewHeaders } from "@agility/nextjs/node";
+import { sameOriginPath } from "lib/preview/sameOriginPath";
 
 export async function GET(request: NextRequest) {
 
@@ -14,23 +15,19 @@ export async function GET(request: NextRequest) {
 	//disable draft/preview mode
 	(await draftMode()).disable()
 
-	let url = new URL(slug || '', request.nextUrl.origin).toString();
+	let path = slug || '/';
 
 	if (ContentID) {
 		const dynamicPath = await getDynamicPageURL({ contentID: Number(ContentID), preview: false, slug: slug || undefined });
 		if (dynamicPath) {
-			//getDynamicPageURL returns a path ("/blog/my-post"): make it absolute for new URL() below
-			url = new URL(dynamicPath, request.nextUrl.origin).toString();
+			path = dynamicPath;
 		}
 	}
 
-	// Remove the preview URL param if it exists
-	const urlObj = new URL(url);
-	urlObj.searchParams.delete('preview');
-	url = urlObj.toString();
-
+	// Always back onto this site, without the preview flag
+	const url = new URL(sameOriginPath(path), request.nextUrl.origin);
 
 	// Redirect to the url
-	return applyPreviewHeaders(NextResponse.redirect(url, { status: 307, headers: { "Location": url } }))
+	return applyPreviewHeaders(NextResponse.redirect(url, 307))
 
 }

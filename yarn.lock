@@ -12,10 +12,10 @@
   resolved "https://registry.npmjs.org/@agility/geo/-/geo-0.1.2.tgz"
   integrity sha512-mLhO1dQPMOswuupWYNDSE0rG+Ryt0wqfpX3jlzc6as9KRNNoj22OZ56Vle39vf9O3Q5kVXieQHk7tsDMgK+3BA==
 
-"@agility/nextjs@^16.2.2":
-  version "16.2.2"
-  resolved "https://registry.npmjs.org/@agility/nextjs/-/nextjs-16.2.2.tgz"
-  integrity sha512-UGRl+iM6RB7Eu9K08g52rP0hVYnLpfyyVsCSBwxoDbnKErRXObeii+eEQmZWIZE6w28KgamhQriVfqZmrEal1g==
+"@agility/nextjs@^16.3.0":
+  version "16.3.0"
+  resolved "https://registry.npmjs.org/@agility/nextjs/-/nextjs-16.3.0.tgz"
+  integrity sha512-hXoqrftX84mcHRfld8rI6iMkDngS/Lr2qOqz2C6VwpKvACMGwWyBw4Q8rHFSasIuyzOCDTw5JKrWtBqQgJkKDw==
 
 "@alloc/quick-lru@^5.2.0":
   version "5.2.0"

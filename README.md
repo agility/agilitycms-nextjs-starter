@@ -450,36 +450,40 @@ Preview mode allows content editors to see draft content before publishing.
 **Preview Endpoint** (`app/api/preview/route.ts`):
 
 ```typescript
-// Validates request and enables draft mode
-export async function GET(request: Request) {
-	const {agilitypreviewkey, ContentID, slug} = searchParams
-
-	// Validate preview key
-	if (agilitypreviewkey !== process.env.AGILITY_SECURITY_KEY) {
-		return new Response("Invalid token", {status: 401})
+// Validates the preview key, enables draft mode, and redirects to the page's clean URL (no key in it)
+export async function GET(request: NextRequest) {
+	const validationResp = await validatePreview({ agilityPreviewKey, slug })
+	if (validationResp.error) {
+		return applyPreviewHeaders(NextResponse.json({ message: validationResp.message }, { status: 401 }))
 	}
 
-	// Enable draft mode
-	draftMode().enable()
+	;(await draftMode()).enable()
 
-	// Redirect to preview page
-	redirect(slug)
+	return applyPreviewHeaders(NextResponse.redirect(url, 307), { entryRedirect: true })
 }
 ```
 
-**Middleware** (`middleware.ts`):
+**Proxy** (`proxy.ts`, Next.js middleware):
 
 ```typescript
 // Intercepts preview requests before they reach pages
-export function middleware(request: NextRequest) {
-	const {pathname, searchParams} = request.nextUrl
+export async function proxy(request: NextRequest) {
+	if (request.nextUrl.searchParams.has("agilitypreviewkey")) {
+		// Rewrite to the preview route for validation
+		return applyPreviewHeaders(NextResponse.rewrite(previewRouteUrl), { entryRedirect: true })
+	}
+	// ...exit preview and ContentID handling...
 
-	if (searchParams.has("agilitypreviewkey")) {
-		// Rewrite to preview API for validation
-		return NextResponse.rewrite(new URL("/api/preview", request.url))
+	if (isDraftModeRequest(request)) {
+		// Every response while draft mode is on gets the preview headers
+		return applyPreviewHeaders(NextResponse.next())
 	}
 }
 ```
+
+**Preview response headers** (`applyPreviewHeaders` and `isDraftModeRequest` from `@agility/nextjs`):
+
+While draft mode is on, every response sends `X-Robots-Tag: noindex, nofollow` (keeps preview pages out of search engines), `Referrer-Policy: same-origin` (the page's URL isn't sent to other sites) and `Cache-Control: private, no-store` (no shared cache stores it). The entry redirect sends `Referrer-Policy: no-referrer` instead (`{ entryRedirect: true }`). Headers the proxy sets win over the route's, so it's set in both places. Live pages don't get these headers.
 
 **Preview Bar** (`components/common/PreviewBar.tsx`):
 

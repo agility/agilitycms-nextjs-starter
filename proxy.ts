@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { getDynamicPageURL } from "@agility/nextjs/node"
+import { applyPreviewHeaders, isDraftModeRequest } from "@agility/nextjs/previewHeaders"
 
 // This function can be marked `async` if using `await` inside
 export async function proxy(request: NextRequest) {
@@ -12,7 +13,11 @@ export async function proxy(request: NextRequest) {
 	 * 2: Check if we are exiting preview
 	 * 3: Check if this is a direct to a dynamic page
 	 *    based on a content id
+	 * 4: While draft mode is on, send the preview headers
+	 *    (noindex, referrer policy, private cache) on every response
 	 *******************************/
+
+	const isDraftMode = isDraftModeRequest(request)
 
 	const previewQ = request.nextUrl.searchParams.get("AgilityPreview")
 	let contentIDStr = request.nextUrl.searchParams.get("ContentID") as string || ""
@@ -25,7 +30,8 @@ export async function proxy(request: NextRequest) {
 		const slug = request.nextUrl.pathname
 		//valid preview key: we need to redirect to the correct url for preview
 		let redirectUrl = `${request.nextUrl.protocol}//${request.nextUrl.host}/api/preview?locale=${locale}&ContentID=${contentIDStr}&slug=${encodeURIComponent(slug)}&agilitypreviewkey=${encodeURIComponent(agilityPreviewKey)}`
-		return NextResponse.rewrite(redirectUrl)
+		//entryRedirect: middleware headers win over the route's, so set the entry redirect's policy here too
+		return applyPreviewHeaders(NextResponse.rewrite(redirectUrl), { entryRedirect: true })
 
 	} else if (previewQ === "0") {
 		//*** exit preview
@@ -35,16 +41,22 @@ export async function proxy(request: NextRequest) {
 		const slug = request.nextUrl.pathname
 		let redirectUrl = `${request.nextUrl.protocol}//${request.nextUrl.host}/api/preview/exit?locale=${locale}&ContentID=${contentIDStr}&slug=${encodeURIComponent(slug)}`
 
-		return NextResponse.redirect(redirectUrl)
+		return applyPreviewHeaders(NextResponse.redirect(redirectUrl))
 	} else if (contentIDStr) {
 		const contentID = parseInt(contentIDStr)
 		if (!isNaN(contentID) && contentID > 0) {
 			//*** this is a dynamic page request ***
 
 			let dynredirectUrl = `${request.nextUrl.protocol}//${request.nextUrl.host}/api/dynamic-redirect?ContentID=${contentID}`
-			return NextResponse.rewrite(dynredirectUrl)
+			const response = NextResponse.rewrite(dynredirectUrl)
+			return isDraftMode ? applyPreviewHeaders(response) : response
 
 		}
+	}
+
+	if (isDraftMode) {
+		//*** a preview page: keep it out of search engines and shared caches, and its URL out of other sites' Referer
+		return applyPreviewHeaders(NextResponse.next())
 	}
 }
 

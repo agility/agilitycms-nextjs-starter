@@ -2,6 +2,7 @@
 import { getDynamicPageURL } from 'lib/cms/getDynamicPageURL';
 import { draftMode } from 'next/headers'
 import { NextRequest, NextResponse } from "next/server";
+import { applyPreviewHeaders } from "@agility/nextjs/node";
 import { sameOriginPath } from "lib/preview/sameOriginPath";
 
 export async function GET(request: NextRequest) {
@@ -27,6 +28,6 @@ export async function GET(request: NextRequest) {
 	const url = new URL(sameOriginPath(path), request.nextUrl.origin);
 
 	// Redirect to the url
-	return NextResponse.redirect(url, 307)
+	return applyPreviewHeaders(NextResponse.redirect(url, 307))
 
 }

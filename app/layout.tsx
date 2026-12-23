@@ -1,4 +1,3 @@
-import { draftMode } from "next/headers"
 import PreviewBar from "components/common/PreviewBar"
 import SiteFooter from "components/common/SiteFooter"
 import SiteHeader from "components/common/SiteHeader"
@@ -10,7 +9,6 @@ import { Inter } from "next/font/google"
 import "../styles/globals.css"
 
 import { getHeaderContent } from "lib/cms-content/getHeaderContent"
-import { redirect } from "next/navigation"
 import Script from "next/script"
 
 const inter = Inter({
@@ -26,30 +24,13 @@ export default async function RootLayout({
   const { locale, sitemap, isDevelopmentMode, isPreview } = await getAgilityContext()
   const header = await getHeaderContent({ sitemap, locale })
 
-  async function startPreviewMode(pathname: string) {
-    "use server";
-
-    //turn on draft/preview mode
-    (await draftMode()).enable()
-
-    // Redirect to the same page
-    let url = `${pathname}`
-    if (url.includes("?")) {
-      url = `${url}&preview=1`
-    } else {
-      url = `${url}?preview=1`
-    }
-
-    redirect(url)
-  }
-
   return (
     <html lang="en" className={`${inter.className} bg-white dark:bg-gray-900 transition-colors duration-300`}>
       <body data-agility-guid={process.env.AGILITY_GUID} className="bg-white dark:bg-gray-900 transition-colors duration-300">
         <div id="site-wrapper">
           <div id="site">
             <PreviewBar
-              {...{ isDevelopmentMode, isPreview, startPreviewMode }}
+              {...{ isDevelopmentMode, isPreview }}
             />
 
             <div className="flex flex-col min-h-screen">
@@ -61,7 +42,13 @@ export default async function RootLayout({
           </div>
         </div>
       </body>
-      <Script src="https://unpkg.com/@agility/web-studio-sdk@latest/dist/index.js" />
+      {/*
+        Agility Web Studio SDK: in-context editing inside Agility CMS.
+        Loaded only in preview (draft mode, entered from Agility CMS with a valid preview key)
+        and in local development, never for visitors to the live site.
+        It works with the data-agility-* attributes on the page and components.
+      */}
+      {isPreview && <Script src="https://unpkg.com/@agility/web-studio-sdk@latest/dist/index.js" />}
     </html>
   )
 }

@@ -86,7 +86,7 @@ A modern, production-ready starter for building content-managed websites with [A
      - **GUID** (Instance ID)
      - **Live API Key** (for production)
      - **Preview API Key** (for development/preview)
-     - **Security Key** (for webhooks)
+     - **Security Key** (checks preview requests; preview is refused without it)
 
 5. **Update `.env.local`** with your credentials:
 
@@ -99,6 +99,8 @@ A modern, production-ready starter for building content-managed websites with [A
    AGILITY_SITEMAP=website
    AGILITY_FETCH_CACHE_DURATION=120
    AGILITY_PATH_REVALIDATE_DURATION=10
+   # optional: the secret of the revalidate webhook, when secure delivery is on in Agility CMS
+   AGILITY_WEBHOOK_SECRET=whsec_your-webhook-secret
    # your site's public URL, for canonical URLs and structured data (no trailing slash)
    SITE_URL=https://www.example.com
    ```
@@ -417,6 +419,8 @@ POST /api/revalidate
 }
 ```
 
+Turn on secure delivery for the webhook in Agility CMS (Settings > Webhooks) and set its secret in `AGILITY_WEBHOOK_SECRET`. The route then accepts only requests with a valid signature (`lib/webhooks/readAgilityWebhook.ts`). Without that variable it accepts any request, so anyone who knows the URL can make the site refetch content.
+
 ### Environment Variables
 
 ```env
@@ -444,6 +448,8 @@ Preview mode allows content editors to see draft content before publishing.
 3. **Draft Mode** - Next.js draft mode is enabled
 4. **Live Preview** - Page displays with unpublished content
 5. **Exit** - Click "Exit Preview" in the preview bar
+
+Preview mode is entered only from Agility CMS, with a valid preview key. The preview bar can leave preview mode but not enter it.
 
 ### Implementation
 
@@ -491,6 +497,12 @@ While draft mode is on, every response sends `X-Robots-Tag: noindex, nofollow` (
 - Displays current mode (Preview/Live)
 - Provides exit button to leave preview mode
 
+### Web Studio and framing
+
+The [Web Studio SDK](https://www.npmjs.com/package/@agility/web-studio-sdk) lets editors edit the page in place inside Agility CMS. `app/layout.tsx` loads it only in preview mode and local development (`isPreview`), never on the live site. It works with the `data-agility-guid` attribute on `<body>` and the `data-agility-*` attributes on components.
+
+`next.config.js` sends `Content-Security-Policy: frame-ancestors 'self' https://app.agilitycms.com` on every response, so only the site itself and Agility CMS can show it in a frame. To let another site frame yours, add its origin to `frameAncestors` in `next.config.js`.
+
 ### Configuration
 
 Set your security key in `.env.local`:
@@ -498,6 +510,8 @@ Set your security key in `.env.local`:
 ```env
 AGILITY_SECURITY_KEY=your-security-key-from-agility
 ```
+
+Without `AGILITY_SECURITY_KEY` the preview route refuses every request.
 
 This key must match the one configured in Agility CMS webhook settings.
 

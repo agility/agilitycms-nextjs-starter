@@ -10,44 +10,30 @@ import { FaInfoCircle, FaGithub, FaEye, FaTimes, FaChevronDown, FaChevronUp, FaS
 interface Props {
 	isPreview: boolean | undefined
 	isDevelopmentMode: boolean | undefined
-	startPreviewMode: (pathname: string) => Promise<void>
 }
 
 /**
  * This is a preview bar that is enabled by default to handle viewing content in preview & live mode, remove this for production use.
  **/
-const PreviewBar = ({ isPreview, isDevelopmentMode, startPreviewMode }: Props) => {
+const PreviewBar = ({ isPreview, isDevelopmentMode }: Props) => {
 	const [open, setOpen] = useState(false)
-	const [isEnteringPreview, setIsEnteringPreview] = useState(false)
 	const [isExitingPreview, setIsExitingPreview] = useState(false)
 
 
-	// handle view function to determine preview / live mode
-	const handleView = async () => {
-
+	// Leave preview mode. Preview mode is only entered from Agility CMS, through /api/preview,
+	// which checks the preview key; there is no way to enter it from the site itself.
+	const handleExitPreview = () => {
 		if (isDevelopmentMode) {
 			alert("You are currently in Development Mode, Live Mode is unavailable.")
-		} else {
-			if (!isDevelopmentMode && !isPreview) {
-				// Enter preview mode
-				setIsEnteringPreview(true)
-				await startPreviewMode(window.location.pathname)
-
-				// Show spinner for 1000ms then close modal
-				setTimeout(() => {
-					setIsEnteringPreview(false)
-					setOpen(false)
-				}, 1000)
-			} else {
-				//exit preview mode
-				setIsExitingPreview(true)
-
-				// Show spinner for 1000ms then redirect
-				setTimeout(() => {
-					window.location.href = `/api/preview/exit?slug=${encodeURIComponent(window.location.pathname)}`
-				}, 1000)
-			}
+			return
 		}
+
+		setIsExitingPreview(true)
+
+		// Show spinner for 1000ms then redirect
+		setTimeout(() => {
+			window.location.href = `/api/preview/exit?slug=${encodeURIComponent(window.location.pathname)}`
+		}, 1000)
 	}
 
 	return (
@@ -95,7 +81,7 @@ const PreviewBar = ({ isPreview, isDevelopmentMode, startPreviewMode }: Props) =
 										'text-sm font-medium whitespace-nowrap text-gray-950 dark:text-gray-100',
 										'data-disabled:bg-transparent data-disabled:opacity-40 data-hover:bg-gray-50 dark:data-hover:bg-gray-800 transition-colors',
 										isExitingPreview && 'opacity-75 cursor-not-allowed')}
-									onClick={handleView}
+									onClick={handleExitPreview}
 									disabled={isExitingPreview}
 								>
 									{isExitingPreview ? (
@@ -108,24 +94,9 @@ const PreviewBar = ({ isPreview, isDevelopmentMode, startPreviewMode }: Props) =
 									)}
 								</button>
 							) : (
-								<button
-									className={classNames('inline-flex items-center justify-center px-2 py-[calc(--spacing(1.5)-1px)]',
-										'rounded-lg border border-transparent shadow-sm ring-1 ring-black/10 dark:ring-white/20',
-										'text-sm font-medium whitespace-nowrap text-gray-950 dark:text-gray-100',
-										'data-disabled:bg-transparent data-disabled:opacity-40 data-hover:bg-gray-50 dark:data-hover:bg-gray-800 transition-colors',
-										isEnteringPreview && 'opacity-75 cursor-not-allowed')}
-									onClick={handleView}
-									disabled={isEnteringPreview}
-								>
-									{isEnteringPreview ? (
-										<>
-											<FaSpinner className="w-4 h-4 mr-2 animate-spin" />
-											Entering Preview...
-										</>
-									) : (
-										'Enter Preview'
-									)}
-								</button>
+								<p className="text-sm text-gray-600 dark:text-gray-300">
+									To preview unpublished changes, open this page from Agility CMS.
+								</p>
 							)}
 							<div className="flex gap-4 justify-between mt-2">
 								<a href="https://agilitycms.com/docs" target="_blank" rel="noreferrer" title="Agility Docs" className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-200 hover:underline"><FaInfoCircle />Agility Docs</a>

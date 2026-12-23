@@ -24,6 +24,12 @@ export async function GET(request: NextRequest) {
 
 	const ContentID = searchParams.get('ContentID')
 
+	//without a security key the expected preview key is built from an empty value, so refuse preview
+	if (!process.env.AGILITY_SECURITY_KEY) {
+		console.error("Preview is turned off: AGILITY_SECURITY_KEY is not set.")
+		return applyPreviewHeaders(NextResponse.json({ message: "Preview is not configured on this site." }, { status: 401 }));
+	}
+
 	//validate our preview key, also validate the requested page to preview exists
 	const validationResp = await validatePreview({
 		agilityPreviewKey,

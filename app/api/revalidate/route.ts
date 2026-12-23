@@ -1,6 +1,7 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { dropSitemapIndex } from "lib/cms/getSitemapIndex";
+import { readAgilityWebhook } from "lib/webhooks/readAgilityWebhook";
 
 interface IRevalidateRequest {
 	state: string,
@@ -14,10 +15,19 @@ interface IRevalidateRequest {
 	changeDateUTC: string
 }
 
+/**
+ * Agility CMS publish webhook (Settings > Webhooks in Agility CMS).
+ *
+ * Turn on secure delivery for the webhook in Agility CMS and put its secret (whsec_...) in
+ * AGILITY_WEBHOOK_SECRET: every request must then carry a valid signature. Without the variable,
+ * unsigned requests are accepted, so anyone who knows this URL can make the site refetch content.
+ */
 export async function POST(req: NextRequest) {
 
-	//parse the body
-	const data = await req.json() as IRevalidateRequest
+	//read the body, checking the signature when AGILITY_WEBHOOK_SECRET is set
+	const webhook = await readAgilityWebhook<IRevalidateRequest>(req, "AGILITY_WEBHOOK_SECRET")
+	if (!webhook.ok) return webhook.response
+	const data = webhook.body
 
 
 	//only process publish events
